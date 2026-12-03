@@ -2,6 +2,13 @@
   <Folder Name="/.github/">
     <File Path=".github/dependabot.yml" />
   </Folder>
+  <Folder Name="/.github/scripts/">
+    <File Path=".github/scripts/changes.py" />
+    <File Path=".github/scripts/conventional_commit.py" />
+    <File Path=".github/scripts/filter_sarif.py" />
+    <File Path=".github/scripts/release_state.py" />
+    <File Path=".github/scripts/version.py" />
+  </Folder>
   <Folder Name="/.github/workflows/">
     <File Path=".github/workflows/build-and-publish.yml" />
     <File Path=".github/workflows/codeql.yml" />
@@ -11,10 +18,6 @@
     <File Path=".resources/icon.png" />
     <File Path=".resources/standard_dictionary.png" />
     <File Path=".resources/standard_object.png" />
-  </Folder>
-  <Folder Name="/docs/">
-    <File Path="LICENSE" />
-    <File Path="README.md" />
   </Folder>
   <Folder Name="/docs/Reference/">
     <File Path="docs/Reference/namespace.md" />
@@ -37,8 +40,12 @@
     <File Path="docs/Reference/ObjectAsPrimitiveConverter/ObjectAsPrimitiveConverter_Write.md" />
   </Folder>
   <Folder Name="/root/">
+    <File Path=".editorconfig" />
+    <File Path=".git-blame-ignore-revs" />
     <File Path=".gitattributes" />
     <File Path=".gitignore" />
+    <File Path="cliff.toml" />
+    <File Path="Directory.Build.props" />
     <File Path="global.json" />
     <File Path="LICENSE" />
     <File Path="README.md" />
@@ -47,6 +54,7 @@
     <Project Path="src/Maple.Json.ObjectAsPrimitiveConverter/Maple.Json.ObjectAsPrimitiveConverter.csproj" />
   </Folder>
   <Folder Name="/tests/">
-    <Project Path="tests/Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit/Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.csproj" Id="ef532974-c954-4165-94ff-2e31d54e693c" />
+    <File Path="tests/CodeCoverage.config" />
+    <Project Path="tests/Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit/Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.csproj" />
   </Folder>
 </Solution>
