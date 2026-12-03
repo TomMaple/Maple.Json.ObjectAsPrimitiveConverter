@@ -1,0 +1,7 @@
+# Commits that only reformat code; `git blame` skips them when `blame.ignoreRevsFile` points here
+# (GitHub uses this file automatically). Run once: git config blame.ignoreRevsFile .git-blame-ignore-revs
+#
+# The commits keep their SHA only when the pull request is merged with a merge commit.
+
+# style: Fixed the dotnet format findings (#20)
+35e2671c5f1ced57dc7be685c2dcc04ebf588372
