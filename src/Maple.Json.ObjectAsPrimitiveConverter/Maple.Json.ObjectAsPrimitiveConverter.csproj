@@ -6,9 +6,8 @@
 
     <PackageId>Maple.Json.ObjectAsPrimitiveConverter</PackageId>
     <Title>A System.Text.Json converter that allows to serialize and deserialize objects properties using primitive types.</Title>
-    <Description>A converter for System.Text Json that allows to serialize and deserialize objects properties using primitive types.</Description>
+    <Description>A System.Text.Json converter that reads values of type object as primitive .NET values (string, number, bool, list, dictionary) instead of JsonElement, and writes them back.</Description>
     <Authors>Tom Maple</Authors>
-    <PublisherName>Tom Maple</PublisherName>
     <PackageIcon>icon.png</PackageIcon>
     <PackageTags>JSON;JSON converter;converter;primitive types;System.Text.Json</PackageTags>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
@@ -31,6 +30,10 @@
     <IsAotCompatible>true</IsAotCompatible>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Include="..\..\.resources\icon.png" Pack="true" PackagePath="" />
