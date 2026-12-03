@@ -1,4 +1,4 @@
-﻿using Maple.Json.ObjectAsPrimitiveConverter.Configuration;
+using Maple.Json.ObjectAsPrimitiveConverter.Configuration;
 using System;
 using System.Collections.Generic;
 using System.Dynamic;
@@ -63,10 +63,10 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonWithNullValue_ReturnsObjectWithNullValue()
     {
         // Arrange
-        const string json = """{"Property":null}""";
+        const string Json = """{"Property":null}""";
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions());
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions());
 
         // Assert
         result.ShouldNotBeNull();
@@ -81,7 +81,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonWithCommentAndCommentsEnabled_ReturnsObjectWithoutComment()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               // This is comment 1
                               "Property1": "Value",
@@ -91,7 +91,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(commentHandling: JsonCommentHandling.Skip));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(commentHandling: JsonCommentHandling.Skip));
 
         // Assert
         result.ShouldNotBeNull();
@@ -111,7 +111,7 @@ public class ObjectAsPrimitiveConverterUnitTests
 
         // JsonSerializerOptions rejects ReadCommentHandling.Allow, so the converter's Comment-token
         // handling is only reachable by driving a Utf8JsonReader directly with comments allowed.
-        const string json = """
+        const string Json = """
                             {
                               "Property1": "Value",
                               "Property2": 123
@@ -121,7 +121,7 @@ public class ObjectAsPrimitiveConverterUnitTests
 
         var converter = new ObjectAsPrimitiveConverter();
         var reader = new Utf8JsonReader(
-            System.Text.Encoding.UTF8.GetBytes(json),
+            System.Text.Encoding.UTF8.GetBytes(Json),
             new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
 
         reader.Read();
@@ -144,7 +144,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonWithCommentsAndCommentsDisabled_ThrowsException()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               // This is comment 1
                               "Property1": "Value",
@@ -154,7 +154,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var exception = Record.Exception(() => JsonSerializer.Deserialize<object>(json, GetOptions()));
+        var exception = Record.Exception(() => JsonSerializer.Deserialize<object>(Json, GetOptions()));
 
         // Assert
         exception.ShouldNotBeNull();
@@ -166,7 +166,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectWithArrayWithNullValue_ReturnsDeserializedObjectWithArrayWithNullValue()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "StringProperty": "Hello, World!",
@@ -177,7 +177,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions());
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions());
 
         // Assert
         result.ShouldNotBeNull();
@@ -209,7 +209,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndDefaultSettings_ReturnsDeserializedObject()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -226,7 +226,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions());
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions());
 
         // Assert
         result.ShouldNotBeNull();
@@ -269,14 +269,14 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectWithBitInteger_ReturnsDeserializedObjectWithBigInteger()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "BigIntegerProperty": 123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789
                             }
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions());
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions());
 
         // Assert
         result.ShouldNotBeNull();
@@ -351,11 +351,11 @@ public class ObjectAsPrimitiveConverterUnitTests
         // JsonSerializerOptions rejects ReadCommentHandling.Allow, so the converter's Comment-token
         // handling inside arrays is only reachable by driving a Utf8JsonReader directly with comments allowed.
         // A comment between array elements must be skipped, not added as a null element.
-        const string json = "[1, /* comment */ 2, 3]";
+        const string Json = "[1, /* comment */ 2, 3]";
 
         var converter = new ObjectAsPrimitiveConverter();
         var reader = new Utf8JsonReader(
-            System.Text.Encoding.UTF8.GetBytes(json),
+            System.Text.Encoding.UTF8.GetBytes(Json),
             new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
 
         reader.Read();
@@ -382,10 +382,10 @@ public class ObjectAsPrimitiveConverterUnitTests
         // With isFinalBlock: false, reader.Read() returns false (instead of throwing) when it runs out of
         // data mid-stream. If that happens while the converter is skipping a comment, the leftover Comment
         // token must not be mapped to a null array element.
-        const string json = "[1, /* trailing */";
+        const string Json = "[1, /* trailing */";
 
         var state = new JsonReaderState(new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
-        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(json), isFinalBlock: false, state);
+        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(Json), isFinalBlock: false, state);
 
         reader.Read();
 
@@ -409,10 +409,10 @@ public class ObjectAsPrimitiveConverterUnitTests
         // With isFinalBlock: false, reader.Read() returns false (instead of throwing) when it runs out of
         // data mid-stream. If that happens while the converter is skipping a comment, the leftover Comment
         // token must not be treated as an unexpected token and throw.
-        const string json = """{"Property":1, /* trailing */""";
+        const string Json = """{"Property":1, /* trailing */""";
 
         var state = new JsonReaderState(new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
-        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(json), isFinalBlock: false, state);
+        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(Json), isFinalBlock: false, state);
 
         reader.Read();
 
@@ -436,7 +436,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndFloatFormatDouble_ReturnsDeserializedObjectWithDouble()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -453,7 +453,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(floatFormat: FloatFormat.Double));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(floatFormat: FloatFormat.Double));
 
         // Assert
         result.ShouldNotBeNull();
@@ -496,7 +496,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndFloatFormatFloat_ReturnsDeserializedObjectWithDouble()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -513,7 +513,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(floatFormat: FloatFormat.Single));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(floatFormat: FloatFormat.Single));
 
         // Assert
         result.ShouldNotBeNull();
@@ -560,7 +560,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectWithUnknownNumber_ThrowsException()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -578,7 +578,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var exception = Record.Exception(() => JsonSerializer.Deserialize<object>(json, GetOptions()));
+        var exception = Record.Exception(() => JsonSerializer.Deserialize<object>(Json, GetOptions()));
 
         // Assert
         exception.ShouldNotBeNull();
@@ -590,7 +590,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectWithUnknownNumberAndUnknownNumberFormatJsonElement_ReturnsDeserializedObjectWithJsonElement()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -608,7 +608,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(unknownNumberFormat: UnknownNumberFormat.JsonElement));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(unknownNumberFormat: UnknownNumberFormat.JsonElement));
 
         // Assert
         result.ShouldNotBeNull();
@@ -662,7 +662,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndDetectDateTimeNone_ReturnsDeserializedObjectWithTextValues()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -679,7 +679,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(detectDateTimeOffset: DetectDateTime.None));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(detectDateTimeOffset: DetectDateTime.None));
 
         // Assert
         result.ShouldNotBeNull();
@@ -1198,7 +1198,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndDetectDateTimeAll_ReturnsDeserializedObjectWithMappedValues()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -1215,7 +1215,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly));
 
         // Assert
         result.ShouldNotBeNull();
@@ -1261,7 +1261,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndDetectDateTimeAndTimeAll_ReturnsDeserializedObjectWithMappedValues()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -1278,7 +1278,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly | DetectDateTime.TimeOnly));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly | DetectDateTime.TimeOnly));
 
         // Assert
         result.ShouldNotBeNull();
@@ -1321,7 +1321,6 @@ public class ObjectAsPrimitiveConverterUnitTests
         array[2].ShouldBe(true);
     }
 
-
     #endregion
 
     #region ObjectFormat settings
@@ -1330,7 +1329,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndObjectFormatExpando_ReturnsDeserializedExpandoObject()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -1347,13 +1346,13 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(objectFormat: ObjectFormat.Expando));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(objectFormat: ObjectFormat.Expando));
 
         // Assert
         result.ShouldNotBeNull();
         result.ShouldBeOfType<ExpandoObject>();
 
-        dynamic expandoObject = (ExpandoObject) result;
+        dynamic expandoObject = (ExpandoObject)result;
         ShouldBeNullExtensions.ShouldBeNull<object?>(expandoObject.NullProperty);
         ShouldBeTestExtensions.ShouldBe(expandoObject.BoolFalseProperty, false);
         ShouldBeTestExtensions.ShouldBe(expandoObject.BoolTrueProperty, true);
@@ -1379,7 +1378,7 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Deserialize_ValidJsonObjectAndObjectFormatExpandoAndDetectDateTimeAll_ReturnsDeserializedExpandoObjectWithMappedValues()
     {
         // Arrange
-        const string json = """
+        const string Json = """
                             {
                               "NullProperty": null,
                               "BoolFalseProperty": false,
@@ -1396,7 +1395,7 @@ public class ObjectAsPrimitiveConverterUnitTests
                             """;
 
         // Act
-        var result = JsonSerializer.Deserialize<object>(json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly | DetectDateTime.TimeOnly, objectFormat: ObjectFormat.Expando));
+        var result = JsonSerializer.Deserialize<object>(Json, GetOptions(detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly | DetectDateTime.TimeOnly, objectFormat: ObjectFormat.Expando));
 
         // Assert
         result.ShouldNotBeNull();
@@ -1492,15 +1491,15 @@ public class ObjectAsPrimitiveConverterUnitTests
     public void Serialize_DeserializedObject_ReturnsOriginalJson()
     {
         // Arrange
-        const string json = """{"StringProperty":"Hello, World!","IntProperty":-234,"DecimalProperty":123.456,"ArrayProperty":[1,"abc",true]}""";
+        const string Json = """{"StringProperty":"Hello, World!","IntProperty":-234,"DecimalProperty":123.456,"ArrayProperty":[1,"abc",true]}""";
         var options = GetOptions();
-        var deserialized = JsonSerializer.Deserialize<object>(json, options);
+        var deserialized = JsonSerializer.Deserialize<object>(Json, options);
 
         // Act
         var result = JsonSerializer.Serialize(deserialized, options);
 
         // Assert
-        result.ShouldBe(json);
+        result.ShouldBe(Json);
     }
 
     #endregion
