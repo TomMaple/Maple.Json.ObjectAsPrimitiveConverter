@@ -28,6 +28,7 @@
 
   <PropertyGroup>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <IsAotCompatible>true</IsAotCompatible>
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
   </PropertyGroup>
 

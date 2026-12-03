@@ -210,7 +210,8 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
         }
         else
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            // Through the type info of the options (their resolver), not the reflection-based overload: trim- and AOT-safe.
+            JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
         }
     }
 
