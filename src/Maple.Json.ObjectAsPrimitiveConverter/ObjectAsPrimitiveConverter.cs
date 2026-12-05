@@ -1,4 +1,4 @@
-﻿// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: MIT
 /*
  * This code is a part of a Maple.Json.ObjectAsPrimitiveConverter library project.
  * https://github.com/TomMaple/Maple.Json.ObjectAsPrimitiveConverter
@@ -16,6 +16,7 @@
 // ReSharper disable MemberCanBePrivate.Global
 // ReSharper disable UnusedMember.Global
 
+using Maple.Json.ObjectAsPrimitiveConverter.Configuration;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
@@ -27,7 +28,6 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
-using Maple.Json.ObjectAsPrimitiveConverter.Configuration;
 
 namespace Maple.Json.ObjectAsPrimitiveConverter;
 
@@ -106,90 +106,90 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
                 return true;
 
             case JsonTokenType.String:
-            {
-                var stringValue = reader.GetString();
-                if (TryGetDateTime(stringValue, out var dtValue))
-                    return dtValue;
+                {
+                    var stringValue = reader.GetString();
+                    if (TryGetDateTime(stringValue, out var dtValue))
+                        return dtValue;
 
-                return stringValue;
-            }
+                    return stringValue;
+                }
 
             case JsonTokenType.Number:
-            {
-                if (NumberIsFloatingPoint(ref reader))
                 {
-                    if (TryGetFloat(ref reader, out var floatValue))
-                        return floatValue;
+                    if (NumberIsFloatingPoint(ref reader))
+                    {
+                        if (TryGetFloat(ref reader, out var floatValue))
+                            return floatValue;
+                    }
+                    else
+                    {
+                        if (TryGetInteger(ref reader, out var result))
+                            return result;
+                    }
+
+                    using var doc = JsonDocument.ParseValue(ref reader);
+
+                    if (UnknownNumberFormat is UnknownNumberFormat.JsonElement)
+                        return doc.RootElement.Clone();
+
+                    throw new JsonException($"Cannot parse number: ‘{doc.RootElement}’");
                 }
-                else
-                {
-                    if (TryGetInteger(ref reader, out var result))
-                        return result;
-                }
-
-                using var doc = JsonDocument.ParseValue(ref reader);
-
-                if (UnknownNumberFormat is UnknownNumberFormat.JsonElement)
-                    return doc.RootElement.Clone();
-
-                throw new JsonException($"Cannot parse number: ‘{doc.RootElement}’");
-            }
 
             case JsonTokenType.StartArray:
-            {
-                var list = new List<object?>();
-                while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
                 {
-                    while (reader.TokenType == JsonTokenType.Comment && reader.Read())
+                    var list = new List<object?>();
+                    while (reader.Read() && reader.TokenType != JsonTokenType.EndArray)
                     {
-                        // Skip comments
+                        while (reader.TokenType == JsonTokenType.Comment && reader.Read())
+                        {
+                            // Skip comments
+                        }
+
+                        // A leftover Comment token means reader.Read() ran out of data while skipping
+                        // comments (truncated/streamed input); stop instead of mapping it to a null element.
+                        if (reader.TokenType is JsonTokenType.EndArray or JsonTokenType.Comment)
+                            break;
+
+                        var item = Read(ref reader, typeof(object), options);
+                        list.Add(item);
                     }
 
-                    // A leftover Comment token means reader.Read() ran out of data while skipping
-                    // comments (truncated/streamed input); stop instead of mapping it to a null element.
-                    if (reader.TokenType is JsonTokenType.EndArray or JsonTokenType.Comment)
-                        break;
-
-                    var item = Read(ref reader, typeof(object), options);
-                    list.Add(item);
+                    return list.ToArray();
                 }
-
-                return list.ToArray();
-            }
 
             case JsonTokenType.StartObject:
-            {
-                var dict = CreateDictionary();
-                while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
                 {
-                    while (reader.TokenType == JsonTokenType.Comment && reader.Read())
+                    var dict = CreateDictionary();
+                    while (reader.Read() && reader.TokenType != JsonTokenType.EndObject)
                     {
-                        // Skip comments
+                        while (reader.TokenType == JsonTokenType.Comment && reader.Read())
+                        {
+                            // Skip comments
+                        }
+
+                        // A leftover Comment token means reader.Read() ran out of data while skipping
+                        // comments (truncated/streamed input); stop instead of failing on the comment.
+                        if (reader.TokenType is JsonTokenType.EndObject or JsonTokenType.Comment)
+                            break;
+
+                        if (reader.TokenType == JsonTokenType.Null)
+                            continue;
+
+                        if (reader.TokenType != JsonTokenType.PropertyName)
+                        {
+                            using var doc = JsonDocument.ParseValue(ref reader);
+
+                            throw new JsonException($"Cannot parse object “{doc.RootElement}”!");
+                        }
+
+                        var key = reader.GetString() ?? string.Empty;
+                        reader.Read();
+                        var value = Read(ref reader, typeof(object), options);
+                        dict[key] = value;
                     }
 
-                    // A leftover Comment token means reader.Read() ran out of data while skipping
-                    // comments (truncated/streamed input); stop instead of failing on the comment.
-                    if (reader.TokenType is JsonTokenType.EndObject or JsonTokenType.Comment)
-                        break;
-
-                    if (reader.TokenType == JsonTokenType.Null)
-                        continue;
-
-                    if (reader.TokenType != JsonTokenType.PropertyName)
-                    {
-                        using var doc = JsonDocument.ParseValue(ref reader);
-
-                        throw new JsonException($"Cannot parse object “{doc.RootElement}”!");
-                    }
-
-                    var key = reader.GetString() ?? string.Empty;
-                    reader.Read();
-                    var value = Read(ref reader, typeof(object), options);
-                    dict[key] = value;
+                    return dict;
                 }
-
-                return dict;
-            }
 
             default:
                 throw new JsonException($"Unknown token: {reader.TokenType}");
@@ -210,7 +210,8 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
         }
         else
         {
-            JsonSerializer.Serialize(writer, value, value.GetType(), options);
+            // Through the type info of the options (their resolver), not the reflection-based overload: trim- and AOT-safe.
+            JsonSerializer.Serialize(writer, value, options.GetTypeInfo(value.GetType()));
         }
     }
 
@@ -369,8 +370,10 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
             return reader.ValueSpan.IndexOfAny((byte)'.', (byte)'e', (byte)'E') >= 0;
 
         foreach (var segment in reader.ValueSequence)
+        {
             if (segment.Span.IndexOfAny((byte)'.', (byte)'e', (byte)'E') >= 0)
                 return true;
+        }
 
         return false;
     }
