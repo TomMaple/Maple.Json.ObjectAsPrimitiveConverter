@@ -1,6 +1,6 @@
 ![NuGet Version](https://img.shields.io/nuget/v/Maple.Json.ObjectAsPrimitiveConverter)
 ![NuGet Downloads](https://img.shields.io/nuget/dt/Maple.Json.ObjectAsPrimitiveConverter)
-![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/TomMaple/Maple.Json.ObjectAsPrimitiveConverter/build-and-publish.yml)
+![CI](https://img.shields.io/github/actions/workflow/status/TomMaple/Maple.Json.ObjectAsPrimitiveConverter/ci.yml?branch=main&label=CI)
 ![GitHub last commit](https://img.shields.io/github/last-commit/TomMaple/Maple.Json.ObjectAsPrimitiveConverter)
 
 
