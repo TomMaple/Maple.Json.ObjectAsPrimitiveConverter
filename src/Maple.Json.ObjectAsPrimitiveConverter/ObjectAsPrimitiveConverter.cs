@@ -107,7 +107,8 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
 
             case JsonTokenType.String:
                 {
-                    var stringValue = reader.GetString();
+                    // Not null: GetString returns null only for a Null token.
+                    var stringValue = reader.GetString()!;
                     if (TryGetDateTime(stringValue, out var dtValue))
                         return dtValue;
 
@@ -182,7 +183,8 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
                             throw new JsonException($"Cannot parse object “{doc.RootElement}”!");
                         }
 
-                        var key = reader.GetString() ?? string.Empty;
+                        // Not null: GetString returns null only for a Null token.
+                        var key = reader.GetString()!;
                         reader.Read();
                         var value = Read(ref reader, typeof(object), options);
                         dict[key] = value;
@@ -244,14 +246,14 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
         return TimeOnlyRegex().IsMatch(value);
     }
 
-    private bool TryGetDateTime(string? stringValue, [NotNullWhen(true)] out object? value)
+    private bool TryGetDateTime(string stringValue, [NotNullWhen(true)] out object? value)
     {
         value = null;
 
         if (DetectDateTime == DetectDateTime.None)
             return false;
 
-        if (stringValue is not { Length: > 2 and < 60 })
+        if (stringValue.Length is <= 2 or >= 60)
             return false;
 
         // Every detectable format contains at least one digit, so bail out before touching any regex or parser
