@@ -153,6 +153,7 @@ var result = JsonSerializer.Deserialize<object>(json, new JsonSerializerOptions
 
 # Learn More
 ## Documentation
+* [Design decisions](https://github.com/TomMaple/Maple.Json.ObjectAsPrimitiveConverter/blob/main/docs/design-decisions.md): what the converter leaves out or does differently on purpose, and why
 * [Maple.Json.ObjectAsPrimitiveConverter](https://github.com/TomMaple/Maple.Json.ObjectAsPrimitiveConverter/blob/main/docs/Reference/namespace.md)
 * [Maple.Json.ObjectAsPrimitiveConverter.Configuration](https://github.com/TomMaple/Maple.Json.ObjectAsPrimitiveConverter/blob/main/docs/Reference/Configuration/namespace.md)
 

@@ -26,6 +26,9 @@
     <File Path=".resources/standard_dictionary.png" />
     <File Path=".resources/standard_object.png" />
   </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/design-decisions.md" />
+  </Folder>
   <Folder Name="/docs/Reference/">
     <File Path="docs/Reference/namespace.md" />
   </Folder>
