@@ -347,7 +347,7 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
 
         var textValue = Encoding.UTF8.GetString(valueSpan);
 
-        if (BigInteger.TryParse(textValue, out var bigInt))
+        if (BigInteger.TryParse(textValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var bigInt))
         {
             integerValue = bigInt;
             return true;
