@@ -95,6 +95,20 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
         switch (reader.TokenType)
         {
             case JsonTokenType.Comment:
+                {
+                    while (reader.TokenType == JsonTokenType.Comment && reader.Read())
+                    {
+                        // Skip comments
+                    }
+
+                    // A leftover Comment token means reader.Read() ran out of data while skipping
+                    // comments (truncated/streamed input, or only comments): there is no value to read.
+                    if (reader.TokenType == JsonTokenType.Comment)
+                        return null;
+
+                    return Read(ref reader, typeToConvert, options);
+                }
+
             case JsonTokenType.None:
             case JsonTokenType.Null:
                 return null;
@@ -167,16 +181,6 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
                         // comments (truncated/streamed input); stop instead of failing on the comment.
                         if (reader.TokenType is JsonTokenType.EndObject or JsonTokenType.Comment)
                             break;
-
-                        if (reader.TokenType == JsonTokenType.Null)
-                            continue;
-
-                        if (reader.TokenType != JsonTokenType.PropertyName)
-                        {
-                            using var doc = JsonDocument.ParseValue(ref reader);
-
-                            throw new JsonException($"Cannot parse object “{doc.RootElement}”!");
-                        }
 
                         // Not null: GetString returns null only for a Null token.
                         var key = reader.GetString()!;

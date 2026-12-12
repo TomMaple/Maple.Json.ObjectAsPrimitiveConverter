@@ -532,6 +532,80 @@ public class ObjectAsPrimitiveConverterUnitTests
         dictionary["Property"].ShouldBe(1);
     }
 
+    [Theory]
+    [InlineData("""{"Property": /* comment */ 1}""", 1)]
+    [InlineData("""{"Property": /* comment */ null}""", null)]
+    [InlineData("""{"Property": /* comment 1 */ /* comment 2 */ 1}""", 1)]
+    public void Read_CommentBetweenPropertyNameAndValueAndCommentsAllowed_ReturnsValueWithoutComment(string json, object? expected)
+    {
+        // Arrange
+
+        // JsonSerializerOptions rejects ReadCommentHandling.Allow, so a comment before a property value is only
+        // reachable by driving a Utf8JsonReader directly with comments allowed. The comment must be skipped, and the
+        // value that follows it read as the value of the property.
+        var reader = new Utf8JsonReader(
+            System.Text.Encoding.UTF8.GetBytes(json),
+            new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
+
+        reader.Read();
+
+        // Act
+        var result = new ObjectAsPrimitiveConverter().Read(ref reader, typeof(object), new JsonSerializerOptions());
+
+        // Assert
+        result.ShouldNotBeNull();
+        result.ShouldBeOfType<Dictionary<string, object>>();
+
+        var dictionary = (Dictionary<string, object>)result;
+        dictionary.Count.ShouldBe(1);
+        dictionary["Property"].ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("/* comment */ 1", 1)]
+    [InlineData("/* comment 1 */ /* comment 2 */ \"text\"", "text")]
+    [InlineData("// comment\ntrue", true)]
+    public void Read_CommentBeforeValueAndCommentsAllowed_ReturnsValue(string json, object expected)
+    {
+        // Arrange
+
+        // A caller that leaves the reader on a comment before a value gets the value, as inside an array or an object.
+        var reader = new Utf8JsonReader(
+            System.Text.Encoding.UTF8.GetBytes(json),
+            new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
+
+        reader.Read();
+
+        // Act
+        var result = new ObjectAsPrimitiveConverter().Read(ref reader, typeof(object), new JsonSerializerOptions());
+
+        // Assert
+        result.ShouldBe(expected);
+        reader.TokenType.ShouldNotBe(JsonTokenType.Comment);
+    }
+
+    [Theory]
+    [InlineData("/* comment */", true)]
+    [InlineData("/* comment */", false)]
+    [InlineData("/* comment 1 */ /* comment 2 */", true)]
+    public void Read_OnlyCommentsAndCommentsAllowed_ReturnsNull(string json, bool isFinalBlock)
+    {
+        // Arrange
+
+        // When the data ends after the comments, there is no value to read, as when an array or an object runs out of
+        // data while its comments are skipped.
+        var state = new JsonReaderState(new JsonReaderOptions { CommentHandling = JsonCommentHandling.Allow });
+        var reader = new Utf8JsonReader(System.Text.Encoding.UTF8.GetBytes(json), isFinalBlock, state);
+
+        reader.Read();
+
+        // Act
+        var result = new ObjectAsPrimitiveConverter().Read(ref reader, typeof(object), new JsonSerializerOptions());
+
+        // Assert
+        result.ShouldBeNull();
+    }
+
     #endregion
 
     #region helper methods
