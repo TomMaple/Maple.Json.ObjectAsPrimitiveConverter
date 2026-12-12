@@ -182,16 +182,6 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
                         if (reader.TokenType is JsonTokenType.EndObject or JsonTokenType.Comment)
                             break;
 
-                        if (reader.TokenType == JsonTokenType.Null)
-                            continue;
-
-                        if (reader.TokenType != JsonTokenType.PropertyName)
-                        {
-                            using var doc = JsonDocument.ParseValue(ref reader);
-
-                            throw new JsonException($"Cannot parse object “{doc.RootElement}”!");
-                        }
-
                         // Not null: GetString returns null only for a Null token.
                         var key = reader.GetString()!;
                         reader.Read();
