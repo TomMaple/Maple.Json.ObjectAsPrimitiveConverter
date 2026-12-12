@@ -10,6 +10,8 @@
 
 using Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.TestingInfrastructure.Helpers;
 using System.Collections.Generic;
+using System.IO;
+using System.Text;
 using System.Text.Json;
 
 namespace Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.ObjectAsPrimitiveConverterTests;
@@ -24,6 +26,24 @@ public class ObjectAsPrimitiveConverterWriteUnitTests
 
         // Assert
         result.ShouldBe("null");
+    }
+
+    [Fact]
+    public void Write_NullValue_WritesNull()
+    {
+        // Arrange
+
+        // The serializer writes null itself and does not call the converter for it, so only a direct call of Write
+        // passes a null value.
+        using var stream = new MemoryStream();
+        using var writer = new Utf8JsonWriter(stream);
+
+        // Act
+        new ObjectAsPrimitiveConverter().Write(writer, null, new JsonSerializerOptions());
+
+        // Assert
+        writer.Flush();
+        Encoding.UTF8.GetString(stream.ToArray()).ShouldBe("null");
     }
 
     [Fact]

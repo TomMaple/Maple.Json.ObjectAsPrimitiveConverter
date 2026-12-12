@@ -65,9 +65,45 @@ public class ObjectAsPrimitiveConverterUnitTests
         exception.ShouldBeOfType<JsonException>();
     }
 
+    [Theory]
+    [InlineData("{}", "EndObject")]
+    [InlineData("[]", "EndArray")]
+    [InlineData("""{"Property":1}""", "PropertyName")]
+    public void Read_TokenThatDoesNotStartValue_ThrowsJsonException(string json, string tokenType)
+    {
+        // Arrange
+
+        // The serializer calls Read only on the first token of a value; a direct caller can leave the reader on a token
+        // that starts no value (here the second token of the JSON), which cannot be read.
+        var bytes = System.Text.Encoding.UTF8.GetBytes(json);
+
+        // Act
+        var exception = Record.Exception(() => ReadFromSecondToken(bytes));
+
+        // Assert
+        exception.ShouldNotBeNull();
+        exception.ShouldBeOfType<JsonException>();
+        exception.Message.ShouldContain(tokenType);
+    }
+
     #endregion
 
     #region valid input
+
+    [Fact]
+    public void Read_ReaderBeforeFirstToken_ReturnsNull()
+    {
+        // Arrange
+
+        // A reader that has not read a token yet (TokenType None) is on no value.
+        var reader = new Utf8JsonReader("1"u8);
+
+        // Act
+        var result = new ObjectAsPrimitiveConverter().Read(ref reader, typeof(object), new JsonSerializerOptions());
+
+        // Assert
+        result.ShouldBeNull();
+    }
 
     [Fact]
     public void Deserialize_ValidJsonWithNullValue_ReturnsObjectWithNullValue()
@@ -299,6 +335,29 @@ public class ObjectAsPrimitiveConverterUnitTests
     }
 
     [Theory]
+    [InlineData("2147483648", 2147483648L)]
+    [InlineData("-2147483649", -2147483649L)]
+    [InlineData("9223372036854775807", long.MaxValue)]
+    [InlineData("-9223372036854775808", long.MinValue)]
+    public void Deserialize_ValidJsonObjectWithIntegerOutsideInt32_ReturnsDeserializedObjectWithInt64(string number, long expected)
+    {
+        // Arrange
+        var json = $$"""{"Property":{{number}}}""";
+
+        // Act
+        var result = JsonSerializer.Deserialize<object>(json, SerializerOptionsHelper.GetOptions());
+
+        // Assert
+        result.ShouldNotBeNull();
+        result.ShouldBeOfType<Dictionary<string, object>>();
+
+        var dictionary = (Dictionary<string, object>)result;
+        dictionary.ShouldContainKey("Property");
+        dictionary["Property"].ShouldBeOfType<long>();
+        dictionary["Property"].ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData("123456789012345678901234567890", typeof(BigInteger))]
     [InlineData("123.456", typeof(decimal))]
     public void Read_NumberSplitAcrossBufferSegments_ParsesUsingDecodedText(string number, Type expectedType)
@@ -436,6 +495,19 @@ public class ObjectAsPrimitiveConverterUnitTests
         var dictionary = (Dictionary<string, object>)result;
         dictionary.ShouldContainKey("Property");
         dictionary["Property"].ShouldBe(1);
+    }
+
+    #endregion
+
+    #region helper methods
+
+    private static object? ReadFromSecondToken(byte[] json)
+    {
+        var reader = new Utf8JsonReader(json);
+        reader.Read();
+        reader.Read();
+
+        return new ObjectAsPrimitiveConverter().Read(ref reader, typeof(object), new JsonSerializerOptions());
     }
 
     #endregion

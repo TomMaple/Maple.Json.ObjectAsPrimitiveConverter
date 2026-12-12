@@ -680,4 +680,38 @@ public class ObjectAsPrimitiveConverterDetectDateTimeUnitTests
         array[1].ShouldBe("abc");
         array[2].ShouldBe(true);
     }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("1")]
+    [InlineData("12")]
+    [InlineData("Order 12345 was shipped on 2024-06-01 and delivered on 2024-06-03.")]
+    [InlineData("2024-06-01T12:34:56+00:00 is the time of the order, 2024-06-03 of its delivery.")]
+    public void Deserialize_ValidJsonObjectAndDetectDateTimeAllWithTooShortOrLongText_ReturnsDeserializedObjectWithTextValue(string text)
+    {
+        // Arrange
+
+        // Every detected format has more than 2 characters, and a text far longer than a date and time is no date and time,
+        // even when it contains one.
+        var json = $$"""
+                     {
+                       "TextProperty": "{{text}}"
+                     }
+                     """;
+
+        // Act
+        var result = JsonSerializer.Deserialize<object>(
+            json,
+            SerializerOptionsHelper.GetOptions(
+                detectDateTimeOffset: DetectDateTime.DateTimeOffset | DetectDateTime.DateTime | DetectDateTime.DateOnly | DetectDateTime.TimeOnly));
+
+        // Assert
+        result.ShouldNotBeNull();
+        result.ShouldBeOfType<Dictionary<string, object>>();
+
+        var dictionary = (Dictionary<string, object>)result;
+        dictionary.ShouldContainKey("TextProperty");
+        dictionary["TextProperty"].ShouldBeOfType<string>();
+        dictionary["TextProperty"].ShouldBe(text);
+    }
 }
