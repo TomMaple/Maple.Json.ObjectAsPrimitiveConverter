@@ -12,6 +12,7 @@ using Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.TestingInfrastructure.Fak
 using Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.TestingInfrastructure.Helpers;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 
@@ -355,6 +356,40 @@ public class ObjectAsPrimitiveConverterUnitTests
         dictionary.ShouldContainKey("Property");
         dictionary["Property"].ShouldBeOfType<long>();
         dictionary["Property"].ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData("ar-EG")]
+    [InlineData("ar-SA")]
+    [InlineData("en-US")]
+    public void Deserialize_NegativeBigIntegerAndCurrentCulture_ReturnsBigInteger(string cultureName)
+    {
+        // Arrange
+
+        // JSON numbers do not depend on a culture, so a negative number that overflows Int64 is read whatever the current
+        // culture is, also one whose negative sign is not a plain hyphen (e.g., "؜-" in ar-EG).
+        const string Json = """{"Property":-123456789012345678901234567890}""";
+
+        var previousCulture = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+
+        try
+        {
+            // Act
+            var result = JsonSerializer.Deserialize<object>(Json, SerializerOptionsHelper.GetOptions());
+
+            // Assert
+            result.ShouldNotBeNull();
+            result.ShouldBeOfType<Dictionary<string, object>>();
+
+            var dictionary = (Dictionary<string, object>)result;
+            dictionary["Property"].ShouldBeOfType<BigInteger>();
+            dictionary["Property"].ShouldBe(BigInteger.Parse("-123456789012345678901234567890", CultureInfo.InvariantCulture));
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
     }
 
     [Theory]

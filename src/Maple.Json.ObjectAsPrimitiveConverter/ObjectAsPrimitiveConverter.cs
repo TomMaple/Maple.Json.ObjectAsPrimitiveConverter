@@ -117,16 +117,11 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
 
             case JsonTokenType.Number:
                 {
-                    if (NumberIsFloatingPoint(ref reader))
-                    {
-                        if (TryGetFloat(ref reader, out var floatValue))
-                            return floatValue;
-                    }
-                    else
-                    {
-                        if (TryGetInteger(ref reader, out var result))
-                            return result;
-                    }
+                    if (!NumberIsFloatingPoint(ref reader))
+                        return GetInteger(ref reader);
+
+                    if (TryGetFloat(ref reader, out var floatValue))
+                        return floatValue;
 
                     using var doc = JsonDocument.ParseValue(ref reader);
 
@@ -226,6 +221,32 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
             : new Dictionary<string, object?>();
     }
 
+    /// <summary>
+    ///     Reads the current JSON number token, which has neither a decimal point nor an exponent, as the smallest of
+    ///     <see cref="int" />, <see cref="long" /> and <see cref="BigInteger" /> that holds it.
+    /// </summary>
+    /// <remarks>
+    ///     The reader has checked that the token is a JSON integer (an optional minus and digits), so one of the three
+    ///     always reads it.
+    /// </remarks>
+    private static object GetInteger(ref Utf8JsonReader reader)
+    {
+        if (reader.TryGetInt32(out var int32))
+            return int32;
+
+        if (reader.TryGetInt64(out var int64))
+            return int64;
+
+        // Only values that overflow Int64 reach this point, so the string allocation is rare.
+        var valueSpan = reader.HasValueSequence
+            ? reader.ValueSequence.ToArray()
+            : reader.ValueSpan;
+
+        var textValue = Encoding.UTF8.GetString(valueSpan);
+
+        return BigInteger.Parse(textValue, NumberStyles.Integer, CultureInfo.InvariantCulture);
+    }
+
     private static bool IsDateOnly(string value)
     {
         return DateOnlyRegex().IsMatch(value);
@@ -323,37 +344,6 @@ public partial class ObjectAsPrimitiveConverter : JsonConverter<object>
         }
 
         floatValue = null;
-        return false;
-    }
-
-    private static bool TryGetInteger(ref Utf8JsonReader reader, [NotNullWhen(true)] out object? integerValue)
-    {
-        if (reader.TryGetInt32(out var int32))
-        {
-            integerValue = int32;
-            return true;
-        }
-
-        if (reader.TryGetInt64(out var int64))
-        {
-            integerValue = int64;
-            return true;
-        }
-
-        // Only values that overflow Int64 reach this point, so the string allocation is rare.
-        var valueSpan = reader.HasValueSequence
-            ? reader.ValueSequence.ToArray()
-            : reader.ValueSpan;
-
-        var textValue = Encoding.UTF8.GetString(valueSpan);
-
-        if (BigInteger.TryParse(textValue, out var bigInt))
-        {
-            integerValue = bigInt;
-            return true;
-        }
-
-        integerValue = null;
         return false;
     }
 
