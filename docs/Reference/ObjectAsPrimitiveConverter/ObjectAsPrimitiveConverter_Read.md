@@ -40,6 +40,8 @@ Each JSON value is converted to a CLR type as follows:
 
 Comments are honoured according to the [ReadCommentHandling](https://learn.microsoft.com/dotnet/api/system.text.json.jsonserializeroptions.readcommenthandling) setting; when skipping is enabled they are ignored and never appear in the result, including comments immediately before a closing `]` or `}`.
 
+When `Read` is called directly with a reader that allows comments ([JsonCommentHandling.Allow](https://learn.microsoft.com/dotnet/api/system.text.json.jsoncommenthandling), which the serializer does not accept), the comments are skipped in the same places and before a value, also between a property name and its value. A reader that is left on a comment reads the value after it, or `null` when the data ends before a value.
+
 ## Exceptions
 ### [JsonException](https://learn.microsoft.com/dotnet/api/system.text.json.jsonexception)<br>
 An unknown [JsonTokenType](https://learn.microsoft.com/dotnet/api/system.text.json.jsontokentype) is encountered, or a number cannot be represented and [UnknownNumberFormat](ObjectAsPrimitiveConverter_UnknownNumberFormat.md) is *Error*.
