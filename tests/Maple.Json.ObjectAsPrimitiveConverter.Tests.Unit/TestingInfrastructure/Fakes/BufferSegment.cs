@@ -19,7 +19,11 @@ namespace Maple.Json.ObjectAsPrimitiveConverter.Tests.Unit.TestingInfrastructure
 /// </summary>
 internal sealed class BufferSegment : ReadOnlySequenceSegment<byte>
 {
+    #region constructors
+
     public BufferSegment(ReadOnlyMemory<byte> memory) => Memory = memory;
+
+    #endregion
 
     public BufferSegment Append(ReadOnlyMemory<byte> memory)
     {
