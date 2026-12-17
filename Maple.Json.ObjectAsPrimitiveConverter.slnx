@@ -27,6 +27,7 @@
     <File Path=".resources/standard_object.png" />
   </Folder>
   <Folder Name="/docs/">
+    <File Path="docs/conventions.md" />
     <File Path="docs/design-decisions.md" />
   </Folder>
   <Folder Name="/docs/Reference/">
